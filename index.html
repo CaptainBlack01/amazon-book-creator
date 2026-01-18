@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="Generate viral-worthy books for Amazon KDP with AI-powered trending topics, guides, and journal templates">
+    <title>KDP Book Generator - AI-Powered Amazon Books</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <!-- API Key Modal -->
+    <div id="api-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-icon">🔑</div>
+            <h2>Enter Your Gemini API Key</h2>
+            <p>Get your free API key from <a href="https://aistudio.google.com/app/apikey" target="_blank">Google AI
+                    Studio</a></p>
+            <input type="password" id="api-key-input" placeholder="Paste your API key here..." class="input-field">
+            <div class="modal-actions">
+                <button id="save-api-key" class="btn-primary">Save & Continue</button>
+                <button id="skip-api-key" class="btn-ghost">Skip (Use Demo Mode)</button>
+            </div>
+            <p class="modal-note">Your key is stored locally and never shared.</p>
+        </div>
+    </div>
+
+    <nav class="navbar">
+        <div class="nav-brand">
+            <span class="brand-icon">📚</span>
+            <span class="brand-text">KDP Generator</span>
+            <span class="ai-badge">AI</span>
+        </div>
+        <div class="nav-links">
+            <button class="nav-btn active" data-section="dashboard">
+                <span class="nav-icon">🏠</span>
+                <span>Dashboard</span>
+            </button>
+            <button class="nav-btn" data-section="trending">
+                <span class="nav-icon">🔥</span>
+                <span>Trending</span>
+            </button>
+            <button class="nav-btn" data-section="generator">
+                <span class="nav-icon">✨</span>
+                <span>Generator</span>
+            </button>
+            <button class="nav-btn" data-section="preview">
+                <span class="nav-icon">👁️</span>
+                <span>Preview</span>
+            </button>
+        </div>
+        <button id="settings-btn" class="settings-btn" title="API Settings">⚙️</button>
+    </nav>
+
+    <main class="container">
+        <!-- Dashboard Section -->
+        <section id="dashboard" class="section active">
+            <div class="hero">
+                <h1>Create Your Next <span class="gradient-text">Bestseller</span></h1>
+                <p class="subtitle">AI-powered book generation with live trending insights</p>
+            </div>
+
+            <div class="quick-actions">
+                <div class="action-card" data-action="trending">
+                    <div class="card-glow"></div>
+                    <span class="icon">🔥</span>
+                    <h3>Live Trends</h3>
+                    <p>Discover what's hot right now with AI-powered search</p>
+                    <span class="card-arrow">→</span>
+                </div>
+                <div class="action-card" data-action="generator">
+                    <div class="card-glow"></div>
+                    <span class="icon">✨</span>
+                    <h3>AI Generator</h3>
+                    <p>Create unique titles, outlines & content with Gemini AI</p>
+                    <span class="card-arrow">→</span>
+                </div>
+                <div class="action-card" data-action="templates">
+                    <div class="card-glow"></div>
+                    <span class="icon">📋</span>
+                    <h3>Templates</h3>
+                    <p>Journals, guides, workbooks & more</p>
+                    <span class="card-arrow">→</span>
+                </div>
+            </div>
+
+            <div class="stats-bar">
+                <div class="stat">
+                    <span class="stat-icon">🎯</span>
+                    <div class="stat-content">
+                        <span class="stat-value" id="trending-count">24+</span>
+                        <span class="stat-label">Hot Niches</span>
+                    </div>
+                </div>
+                <div class="stat">
+                    <span class="stat-icon">📖</span>
+                    <div class="stat-content">
+                        <span class="stat-value" id="template-count">4</span>
+                        <span class="stat-label">Book Types</span>
+                    </div>
+                </div>
+                <div class="stat">
+                    <span class="stat-icon">🤖</span>
+                    <div class="stat-content">
+                        <span class="stat-value" id="ai-status">Ready</span>
+                        <span class="stat-label">AI Status</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="quick-generate">
+                <h2>⚡ Quick Generate</h2>
+                <div class="quick-input-row">
+                    <input type="text" id="quick-topic"
+                        placeholder="Enter a topic (e.g., mindfulness, budgeting, fitness)..." class="input-field">
+                    <button id="quick-generate-btn" class="btn-primary btn-glow">Generate with AI ✨</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Trending Section -->
+        <section id="trending" class="section">
+            <div class="section-header">
+                <div>
+                    <h1>🔥 Trending Topics</h1>
+                    <p class="subtitle">Discover profitable book ideas with live data</p>
+                </div>
+                <button id="refresh-trends" class="btn-secondary">
+                    <span id="refresh-icon">🔄</span> Fetch Live Trends
+                </button>
+            </div>
+
+            <div id="live-trends-container" class="live-trends-container hidden">
+                <div class="live-badge">🌐 Live from the web</div>
+                <div id="live-trends" class="live-trends">
+                    <!-- Populated by AI -->
+                </div>
+            </div>
+
+            <h2 class="section-title">📊 Curated Niches</h2>
+            <div class="filter-bar">
+                <button class="filter-btn active" data-category="all">All</button>
+                <button class="filter-btn" data-category="self-help">Self-Help</button>
+                <button class="filter-btn" data-category="business">Business</button>
+                <button class="filter-btn" data-category="health">Health</button>
+                <button class="filter-btn" data-category="journals">Journals</button>
+                <button class="filter-btn" data-category="education">Education</button>
+            </div>
+
+            <div class="niche-grid" id="niche-grid">
+                <!-- Populated by JavaScript -->
+            </div>
+        </section>
+
+        <!-- Generator Section -->
+        <section id="generator" class="section">
+            <div class="section-header">
+                <div>
+                    <h1>✨ AI Book Generator</h1>
+                    <p class="subtitle">Create unique, market-ready book content</p>
+                </div>
+            </div>
+
+            <div class="generator-layout">
+                <div class="generator-sidebar">
+                    <div class="sidebar-section">
+                        <h3>📖 Book Type</h3>
+                        <div class="book-types">
+                            <label class="book-type-option">
+                                <input type="radio" name="bookType" value="guide" checked>
+                                <span class="type-card">
+                                    <span class="type-icon">📘</span>
+                                    <span class="type-name">How-To Guide</span>
+                                </span>
+                            </label>
+                            <label class="book-type-option">
+                                <input type="radio" name="bookType" value="journal">
+                                <span class="type-card">
+                                    <span class="type-icon">📔</span>
+                                    <span class="type-name">Journal/Planner</span>
+                                </span>
+                            </label>
+                            <label class="book-type-option">
+                                <input type="radio" name="bookType" value="workbook">
+                                <span class="type-card">
+                                    <span class="type-icon">📝</span>
+                                    <span class="type-name">Workbook</span>
+                                </span>
+                            </label>
+                            <label class="book-type-option">
+                                <input type="radio" name="bookType" value="lowcontent">
+                                <span class="type-card">
+                                    <span class="type-icon">📓</span>
+                                    <span class="type-name">Low-Content</span>
+                                </span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="sidebar-section">
+                        <h3>🎯 Topic/Niche</h3>
+                        <input type="text" id="topic-input" placeholder="e.g., Mindfulness, Budgeting, Fitness..."
+                            class="input-field">
+                    </div>
+
+                    <div class="sidebar-section">
+                        <h3>👥 Target Audience</h3>
+                        <input type="text" id="audience-input" placeholder="e.g., Beginners, Women, Entrepreneurs..."
+                            class="input-field">
+                    </div>
+
+                    <div class="sidebar-section">
+                        <h3>🎨 Tone & Style</h3>
+                        <select id="tone-select" class="input-field">
+                            <option value="professional">Professional & Expert</option>
+                            <option value="friendly">Friendly & Approachable</option>
+                            <option value="motivational">Motivational & Inspiring</option>
+                            <option value="practical">Practical & No-Nonsense</option>
+                        </select>
+                    </div>
+
+                    <button class="btn-primary btn-glow btn-large" id="generate-btn">
+                        <span class="btn-icon">✨</span>
+                        Generate with AI
+                    </button>
+
+                    <div id="generation-status" class="generation-status hidden">
+                        <div class="loader"></div>
+                        <span>AI is generating your book...</span>
+                    </div>
+                </div>
+
+                <div class="generator-main">
+                    <div class="output-tabs">
+                        <button class="output-tab active" data-output="titles">📌 Titles</button>
+                        <button class="output-tab" data-output="description">📝 Description</button>
+                        <button class="output-tab" data-output="outline">📋 Outline</button>
+                        <button class="output-tab" data-output="keywords">🏷️ Keywords</button>
+                    </div>
+
+                    <div class="output-content">
+                        <div id="titles-panel" class="output-panel active">
+                            <div id="titles-output" class="output-box">
+                                <div class="placeholder-content">
+                                    <span class="placeholder-icon">📌</span>
+                                    <p>Your AI-generated titles will appear here...</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="description-panel" class="output-panel">
+                            <div id="description-output" class="output-box">
+                                <div class="placeholder-content">
+                                    <span class="placeholder-icon">📝</span>
+                                    <p>Your AI-generated description will appear here...</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="outline-panel" class="output-panel">
+                            <div id="outline-output" class="output-box">
+                                <div class="placeholder-content">
+                                    <span class="placeholder-icon">📋</span>
+                                    <p>Your AI-generated chapter outline will appear here...</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="keywords-panel" class="output-panel">
+                            <div id="keywords-output" class="output-box">
+                                <div class="placeholder-content">
+                                    <span class="placeholder-icon">🏷️</span>
+                                    <p>Your AI-generated keywords will appear here...</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Preview Section -->
+        <section id="preview" class="section">
+            <div class="section-header">
+                <div>
+                    <h1>👁️ Preview & Export</h1>
+                    <p class="subtitle">Review your book structure and export</p>
+                </div>
+            </div>
+
+            <div class="preview-container">
+                <div class="preview-book" id="preview-content">
+                    <div class="placeholder-content">
+                        <span class="placeholder-icon">📖</span>
+                        <p>Generate a book first to see the preview...</p>
+                    </div>
+                </div>
+
+                <div class="preview-actions">
+                    <button class="btn-secondary" id="copy-btn">📋 Copy All</button>
+                    <button class="btn-secondary" id="download-btn">💾 Download</button>
+                    <button class="btn-primary" id="regenerate-btn">🔄 Regenerate</button>
+                </div>
+
+                <div class="kdp-specs">
+                    <h3>📐 Amazon KDP Specifications</h3>
+                    <div class="specs-grid">
+                        <div class="spec-item">
+                            <span class="spec-label">Cover Size (eBook)</span>
+                            <span class="spec-value">2560 x 1600 px</span>
+                        </div>
+                        <div class="spec-item">
+                            <span class="spec-label">File Formats</span>
+                            <span class="spec-value">.doc, .docx, .epub, .pdf</span>
+                        </div>
+                        <div class="spec-item">
+                            <span class="spec-label">Title Max</span>
+                            <span class="spec-value">200 characters</span>
+                        </div>
+                        <div class="spec-item">
+                            <span class="spec-label">Description Max</span>
+                            <span class="spec-value">4000 characters</span>
+                        </div>
+                        <div class="spec-item">
+                            <span class="spec-label">Keywords</span>
+                            <span class="spec-value">Up to 7 phrases</span>
+                        </div>
+                        <div class="spec-item">
+                            <span class="spec-label">Categories</span>
+                            <span class="spec-value">Up to 3</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="data.js"></script>
+    <script src="gemini.js"></script>
+    <script src="app.js"></script>
+</body>
+
+</html>
